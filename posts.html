@@ -63,7 +63,7 @@ a{color:inherit}.post-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0
 <label for="body" id="postBodyLabel">闲置物品说明（可选）</label><textarea id="body" maxlength="1500" placeholder="请描述闲置或多余的物品（最多1500字）"></textarea>
 <label for="image">上传图片（可选，最多4张，可追加）</label><input id="image" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*">
 <div id="photoPreviews" class="photo-previews"></div><img id="preview" hidden alt="图片预览">
-<p class="muted">文字和图片至少填写一项。发布帖子将公开显示您注册的真实姓名。请勿在公开文字或图片中写入电话、地址等隐私。</p>
+<p class="muted">文字和图片至少填写一项。发布帖子将公开显示您注册时填写的教会内称呼。请勿在公开文字或图片中写入电话、地址等隐私。</p>
 <button id="publish" type="submit">发布物品</button><p id="publishStatus" class="muted" role="status"></p>
 </form></section>
 <section class="card" id="myChatSection" hidden aria-label="我的聊天管理">
@@ -100,10 +100,10 @@ a{color:inherit}.post-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0
  <form id="chatForm" hidden><textarea id="chatInput" maxlength="2000" placeholder="输入回复（最多2000字）" required></textarea><button id="chatSend" type="submit">发送</button></form>
  <p id="chatStatus" class="muted" role="status"></p></div>
 </div>
-<div id="needDialog" hidden role="dialog" aria-modal="true" aria-labelledby="needTitle"><form id="needForm" class="card"><h2 id="needTitle">我有兴趣</h2><p id="needItem"></p><label for="requester">您的真实姓名（由账号自动填写） *</label><input id="requester" type="text" maxlength="40" readonly required><label for="needDetails">您的留言或可以提供的帮助 *</label><textarea id="needDetails" maxlength="500" required placeholder="例如：我可以帮忙照看孩子，请私下确认时间和安全安排"></textarea><div id="needPhotoTools" hidden><label for="needPhotoSelect">选择要圈出的帖子图片（可选）</label><select id="needPhotoSelect"></select><p class="muted">用鼠标或手指在图片上拖动，圈出需要的物品。圈出的图片只随本次需求发送，不修改发布者的原图。</p><canvas id="needMarkCanvas" style="width:100%;max-height:350px;object-fit:contain;border:1px solid #dce6dd;border-radius:8px;touch-action:none"></canvas><div class="actions"><button type="button" class="secondary" id="needUndoCircle">撤销上一个圈</button><button type="button" class="secondary" id="needResetCircle">清除所有圈</button></div></div><label for="needOwnImage">附上您自己的图片（可选）</label><input id="needOwnImage" type="file" accept="image/*"><p class="muted">消息和图片仅发送双方及管理员可见。涉及儿童照看时请先由监护人确认身份、时间和安全安排，勿公开儿童个人信息。</p><button id="sendNeed" type="submit">发送给发布者</button><button id="cancelNeed" type="button" class="secondary">取消</button><p id="needStatus" role="status"></p></form></div><div id="viewer" hidden role="dialog" aria-modal="true" aria-label="查看图片"><button id="closeViewer" type="button">关闭 ×</button><img id="largeImage" alt="物品图片"></div>
+<div id="needDialog" hidden role="dialog" aria-modal="true" aria-labelledby="needTitle"><form id="needForm" class="card"><h2 id="needTitle">我有兴趣</h2><p id="needItem"></p><label for="requester">您的称呼（由账号自动填写） *</label><input id="requester" type="text" maxlength="40" readonly required><label for="needDetails">您的留言或可以提供的帮助 *</label><textarea id="needDetails" maxlength="500" required placeholder="例如：我可以帮忙照看孩子，请私下确认时间和安全安排"></textarea><div id="needPhotoTools" hidden><label for="needPhotoSelect">选择要圈出的帖子图片（可选）</label><select id="needPhotoSelect"></select><p class="muted">用鼠标或手指在图片上拖动，圈出需要的物品。圈出的图片只随本次需求发送，不修改发布者的原图。</p><canvas id="needMarkCanvas" style="width:100%;max-height:350px;object-fit:contain;border:1px solid #dce6dd;border-radius:8px;touch-action:none"></canvas><div class="actions"><button type="button" class="secondary" id="needUndoCircle">撤销上一个圈</button><button type="button" class="secondary" id="needResetCircle">清除所有圈</button></div></div><label for="needOwnImage">附上您自己的图片（可选）</label><input id="needOwnImage" type="file" accept="image/*"><p class="muted">消息和图片仅发送双方及管理员可见。涉及儿童照看时请先由监护人确认身份、时间和安全安排，勿公开儿童个人信息。</p><button id="sendNeed" type="submit">发送给发布者</button><button id="cancelNeed" type="button" class="secondary">取消</button><p id="needStatus" role="status"></p></form></div><div id="viewer" hidden role="dialog" aria-modal="true" aria-label="查看图片"><button id="closeViewer" type="button">关闭 ×</button><img id="largeImage" alt="物品图片"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="./firebase-config.js?v=20261126b"></script><script src="./app-check.js?v=20261126b"></script><script src="./member-session.js?v=20261126b"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="./firebase-config.js?v=20261205"></script><script src="./app-check.js?v=20261205"></script><script src="./member-session.js?v=20261205"></script>
 <script>
 const $=id=>document.getElementById(id);
 
@@ -214,7 +214,7 @@ function renderCards(feed,items){
 function render(){
  renderCards($('feed'),posts);
  const shown=posts.filter(x=>x.author&&x.uid).length;
- $('feedStatus').textContent=shown?'已显示 '+shown+' 条实名帖子':'暂无实名帖子，欢迎发布第一条！';
+ $('feedStatus').textContent=shown?'已显示 '+shown+' 条帖子':'暂无帖子，欢迎发布第一条！';
  $('more').hidden=!hasMore;
 }
 function closeMyPosts(){$('myPostsDialog').hidden=true}
@@ -366,7 +366,7 @@ $('postForm').addEventListener('submit',async e=>{
  if(!text&&!selectedPhotos.length){$('publishStatus').textContent='请填写文字或上传图片';return}
  // v12.3：图片只保存在 photos 中（photo 留空，避免第一张图重复占用空间），并预先检查 Firestore 单文档 1MiB 上限。
  if(text.length+selectedPhotos.reduce((n,x)=>n+String(x).length,0)>1000000){$('publishStatus').textContent='图片总大小超过云端单条帖子上限，请减少图片数量或换较小的图片';return}
- if(!confirm(editingPostId?'确定保存对这条帖子的修改吗？':'确定发布这条'+(postKind==='request'?'物品或生活求助':'闲置物品')+'吗？文字、照片和您的真实姓名会公开。'))return;
+ if(!confirm(editingPostId?'确定保存对这条帖子的修改吗？':'确定发布这条'+(postKind==='request'?'物品或生活求助':'闲置物品')+'吗？文字、照片和您的称呼会公开。'))return;
  const btn=$('publish');btn.disabled=true;$('publishStatus').textContent=editingPostId?'正在保存修改…':'正在发布…';
  try{
   if(editingPostId){await db.collection('carePosts').doc(editingPostId).update({text,photo:'',photos:selectedPhotos,kind:postKind});editingPostId=null;setPostKind('offer');}
@@ -384,7 +384,7 @@ try{
  memberReady=true;
  $('postForm').hidden=false;
  $('postForm').querySelectorAll('textarea,input,button').forEach(el=>el.disabled=false);
- $('postingIdentity').textContent='实名发布：'+m.profile.name;
+ $('postingIdentity').textContent='发布身份：'+m.profile.name;
  loadMore(true);if(ccgTargetPost&&ccgTargetPost.length<250){db.collection('carePosts').doc(ccgTargetPost).get().then(s=>{if(!s.exists){$('feedStatus').textContent='分享的帖子可能已删除';return}const target=document.createElement('section');target.id='ccg-shared-post';target.className='card';target.style.cssText='border:3px solid #2d875b;scroll-margin-top:20px';target.append(make('h2','📍 LINE 分享的帖子'));const holder=document.createElement('div');renderCards(holder,[{id:s.id,...s.data()}]);target.append(holder);$('feed').parentNode.insertBefore(target,$('feed'));setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),200)}).catch(e=>{$('feedStatus').textContent='无法读取分享的帖子：'+e.message})}ccgListenChatList();const requestedChat=new URLSearchParams(location.search).get('chat');if(requestedChat&&requestedChat.length<300)ccgNavigateToChat(requestedChat);
 });
 }catch(err){$('feedStatus').textContent='初始化失败：'+err.message}
@@ -474,4 +474,4 @@ function ccgRenderChatList(){const root=$('chatList');root.replaceChildren();if(
 function ccgListenChatList(){if(ccgChatListUnsub)ccgChatListUnsub();const uid=window.CCGMember?.user?.uid;if(!uid)return;
  $('myChatSection').hidden=false;$('myChatStatus').textContent='正在同步云端聊天…';ccgChatListUnsub=db.collection('careChats').where('participants','array-contains',uid).limit(100).onSnapshot(s=>{ccgChatItems=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.updatedAt?.seconds||b.createdAt?.seconds||0)-(a.updatedAt?.seconds||a.createdAt?.seconds||0)));$('myChatSection').hidden=false;ccgRenderMyChatList();},e=>{$('myChatSection').hidden=false;$('myChatStatus').textContent='聊天列表读取失败：'+e.message})}
 
-</script><script src="./zh-toggle.js?v=20261126b"></script><script src="./announcements.js?v=20261126b" data-target="posts"></script></body></html>
+</script><script src="./zh-toggle.js?v=20261205"></script><script src="./announcements.js?v=20261205" data-target="posts"></script></body></html>

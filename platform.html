@@ -32,17 +32,33 @@ a.tile:hover,a.tile:focus-visible{border-color:#3b805a;box-shadow:0 6px 18px #00
 .ccg-message-detail{padding:4px 16px 14px;background:#f6faf7;border-top:1px solid #e0e8e1}
 .ccg-message-detail p{margin:10px 0;line-height:1.6;white-space:pre-wrap}
 .ccg-message-post-link{display:inline-flex;align-items:center;margin-top:8px;padding:9px 12px;border-radius:8px;background:#e8f4ec;color:#215b3f;font-weight:600;text-decoration:none}.ccg-message-post-link:hover{text-decoration:underline}
+/* v12.5 顶部登录栏：访客随时可以登录/注册 */
+#topAuthBar{position:sticky;top:0;z-index:50;background:#1c4631;color:#fff;box-shadow:0 2px 8px #0002}
+#topAuthBar>div{max-width:920px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#topAuthBar .top-brand{font-weight:700;margin-right:auto;white-space:nowrap}
+#topAuthBar .top-user{font-size:14px;opacity:.95;overflow-wrap:anywhere}
+#topAuthBar button{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid #fff;background:#fff;color:#1c4631;font-size:15px;font-weight:600;cursor:pointer}
+#topAuthBar button.top-alt{background:transparent;color:#fff}
+#topAuthBar [hidden]{display:none!important}
+#memberAuth{scroll-margin-top:70px}
+.tile-badge{align-self:flex-start;font-size:13px;padding:3px 10px;border-radius:999px;background:#f1f4f2;color:#5b6f62}
+.tile-badge.guest-ok{background:#e5f3ea;color:#1f6a45}
+@media(max-width:650px){#topAuthBar .top-brand{flex-basis:100%}#topAuthBar button{flex:1}}
 </style></head><body>
+<nav id="topAuthBar" aria-label="账号"><div><span class="top-brand">CCGMainz幸福家人</span>
+<span id="topUserName" class="top-user" hidden></span>
+<button id="topLogin" type="button">登录</button><button id="topRegister" type="button" class="top-alt">注册</button>
+<button id="topAccount" type="button" class="top-alt" hidden>我的账号</button></div></nav>
 <header><div><div class="mcg-language-row"><h1>CCGMainz幸福家人数字平台</h1><button id="mcgLanguageSwitch" type="button" data-no-translate>选择语言</button></div>
 <span id="mcgLanguageStatus" class="mcg-language-status" data-no-translate role="status"></span>
 <p>分享知识 · 传递爱心 · 彼此帮助</p></div></header>
-<main><section class="auth-card" style="text-align:center"><h2>📱 分享幸福家人平台</h2><p>面对面分享，请扫描最新二维码</p><p id="familyQrStatus">正在读取最新二维码…</p><div id="familyQrDisplay"></div><p><a id="familyQrDirectLink" target="_blank" rel="noopener">打开扫码链接</a></p></section><section class="auth-card" id="memberAuth">
+<main><section class="auth-card" id="memberAuth" hidden>
 <div id="loginPanel"><h2>会员登录</h2><p class="note">使用注册邮箱作为账号登录，浏览器密码管理器可保存登录信息。</p>
 <form id="memberForm"><label>账号<input id="memberEmail" type="email" required autocomplete="username" placeholder="请输入注册邮箱"></label><label>密码<input id="memberPassword" type="password" required autocomplete="current-password" placeholder="请输入密码"></label>
 <div class="auth-actions" style="justify-content:space-between;max-width:460px"><button id="login" type="submit">登录</button><button id="register" type="button" style="margin-left:auto;background:#f0f6f2;color:#246746;border:1px solid #246746">注册新账号 →</button></div></form>
 <button id="forgotAccount" type="button" class="link-action">忘记账号密码？</button></div>
-<div id="registerPanel" hidden><h2>注册新账号</h2><p class="note">注册时需要填写真实姓名、电子邮箱和密码。爱心站将公开显示姓名。</p>
-<form id="registerForm"><label>真实姓名<input id="realName" maxlength="40" autocomplete="name" required placeholder="请输入真实姓名"></label><label>电子邮箱<input id="registerEmail" type="email" autocomplete="email" required placeholder="请输入电子邮箱"></label><label>密码（至少6位）<input id="registerPassword" type="password" autocomplete="new-password" minlength="6" required></label>
+<div id="registerPanel" hidden><h2>注册新账号</h2><p class="note">注册时需要填写您在教会内的称呼（例如大家平时怎么称呼您）、电子邮箱和密码。爱心站、教会生活等处将公开显示这个称呼。</p>
+<form id="registerForm"><label>教会内的称呼<input id="realName" maxlength="40" autocomplete="nickname" required placeholder="请输入大家在教会里对您的称呼"></label><label>电子邮箱<input id="registerEmail" type="email" autocomplete="email" required placeholder="请输入电子邮箱"></label><label>密码（至少6位）<input id="registerPassword" type="password" autocomplete="new-password" minlength="6" required></label>
 <div class="auth-actions"><button type="submit">确认注册</button><button id="backLogin" type="button" style="background:#64796a">← 返回登录</button></div></form></div>
 <div id="recoveryPanel" hidden><h2>忘记密码</h2>
 <p class="note">输入注册邮箱，点击发送后即可通过邮件中的安全链接设置新密码。无需输入旧密码。</p>
@@ -50,29 +66,29 @@ a.tile:hover,a.tile:focus-visible{border-color:#3b805a;box-shadow:0 6px 18px #00
 <div class="auth-actions"><button type="submit" id="sendPasswordReset">发送密码重置邮件</button><button id="backRecovery" type="button" style="background:#64796a">← 返回登录</button></div></form>
 <p id="passwordResetStatus" role="status" class="note"></p>
 <details style="margin-top:18px"><summary style="cursor:pointer">忘记注册邮箱？向管理员提交账号找回申请</summary>
-<p class="note">如果连注册邮箱也忘记了，可填写注册姓名申请人工协助。管理员不会获得原密码。</p>
-<form id="recoveryForm"><label>注册姓名<input id="recoveryName" maxlength="40" required autocomplete="name" placeholder="请输入注册姓名"></label><button type="submit">向管理员发送账号找回请求</button></form>
+<p class="note">如果连注册邮箱也忘记了，可填写注册时的称呼申请人工协助。管理员不会获得原密码。</p>
+<form id="recoveryForm"><label>注册时填写的称呼<input id="recoveryName" maxlength="40" required autocomplete="nickname" placeholder="请输入注册时填写的称呼"></label><button type="submit">向管理员发送账号找回请求</button></form>
 <p id="recoveryStatus" role="status"></p></details></div>
-<div id="loggedInPanel" hidden><h2>已登录</h2><p id="loggedInIdentity"></p><p class="note">登录后仍需等待管理员批准，批准后才可进入图书馆、爱心站及查看消息。需要切换账号时，请点击退出登录。</p><div class="auth-actions"><button id="logout" type="button">退出登录</button><button id="showPasswordChange" type="button" class="alt">修改密码</button><button id="completeProfile" type="button" hidden>补充实名资料</button></div><form id="passwordChangeForm" hidden autocomplete="off" style="margin-top:16px;padding:16px;border:1px solid #d8e4db;border-radius:12px;max-width:560px">
+<div id="loggedInPanel" hidden><h2>已登录</h2><p id="loggedInIdentity"></p><p class="note">登录后仍需等待管理员批准，批准后才可进入图书馆、爱心站及查看消息。需要切换账号时，请点击退出登录。</p><div class="auth-actions"><button id="logout" type="button">退出登录</button><button id="showPasswordChange" type="button" class="alt">修改密码</button><button id="completeProfile" type="button" hidden>补充称呼资料</button></div><form id="passwordChangeForm" hidden autocomplete="off" style="margin-top:16px;padding:16px;border:1px solid #d8e4db;border-radius:12px;max-width:560px">
 <h3>修改密码</h3>
 <label>当前密码<input id="oldMemberPassword" type="password" autocomplete="current-password" required></label>
 <label>新密码（至少6位）<input id="newMemberPassword" type="password" autocomplete="new-password" minlength="6" required></label>
 <label>再次输入新密码<input id="confirmMemberPassword" type="password" autocomplete="new-password" minlength="6" required></label>
 <div class="auth-actions"><button type="submit">确认修改</button><button id="cancelPasswordChange" type="button" class="alt">取消</button></div>
 <p id="passwordChangeStatus" role="status" class="note"></p>
-</form><div id="profilePanel" hidden><label>真实姓名<input id="profileName" maxlength="40" autocomplete="name"></label><button id="saveProfile" type="button">保存实名资料</button></div></div>
-<p id="memberStatus" role="status">正在检查登录状态…</p></section><div id="memberServices" hidden><div class="grid">
-<a class="tile" href="./church.html"><span class="tile-icon">⛪</span><span class="tile-title">教会生活</span><span class="tile-sub">查看教会动态，参与点赞、投票、照片分享和接龙。</span><span class="tile-arrow">进入教会生活 →</span></a>
+</form><div id="profilePanel" hidden><label>教会内的称呼<input id="profileName" maxlength="40" autocomplete="nickname" placeholder="请输入大家在教会里对您的称呼"></label><button id="saveProfile" type="button">保存称呼资料</button></div></div>
+<p id="memberStatus" role="status">正在检查登录状态…</p></section><section class="auth-card" style="text-align:center"><h2>📱 分享幸福家人平台</h2><p>面对面分享，请扫描最新二维码</p><p id="familyQrStatus">正在读取最新二维码…</p><div id="familyQrDisplay"></div><p><a id="familyQrDirectLink" target="_blank" rel="noopener">打开扫码链接</a></p></section><div id="memberServices"><div class="grid">
+<a class="tile" href="./church.html"><span class="tile-icon">⛪</span><span class="tile-title">教会生活</span><span class="tile-sub">查看教会动态，参与点赞、投票、照片分享和接龙。</span><span class="tile-badge" data-tile-badge hidden></span><span class="tile-arrow">进入教会生活 →</span></a>
 <a class="tile" href="./library.html"><span class="tile-icon" aria-hidden="true">📚</span><span class="tile-title">CCGMainz图书馆</span>
-<span class="tile-sub">查看教会图书、浏览照片、查询库存，并提交借书意向。</span><span class="tile-arrow">进入图书馆 →</span></a>
-<a class="tile" href="./lager.html"><span class="tile-icon" aria-hidden="true">📦</span><span class="tile-title">CCG Lager 库存系统</span><span class="tile-sub">查看库存、申请借用或领取物品。库存访问需要管理员单独批准。</span><span class="tile-arrow">进入 Lager / 申请权限 →</span></a>
-<a class="tile" href="./music.html"><span class="tile-icon" aria-hidden="true">🎵</span><span class="tile-title">CCG Mainz 音乐角</span><span class="tile-sub">近期音乐分享、常见赞美诗学习与敬拜排练资料。</span><span class="tile-arrow">进入音乐角 →</span></a>
+<span class="tile-sub">查看教会图书、浏览照片、查询库存，并提交借书意向。</span><span class="tile-badge" data-tile-badge hidden></span><span class="tile-arrow">进入图书馆 →</span></a>
+<a class="tile" href="./lager.html"><span class="tile-icon" aria-hidden="true">📦</span><span class="tile-title">CCG Lager 库存系统</span><span class="tile-sub">查看库存、申请借用或领取物品。库存访问需要管理员单独批准。</span><span class="tile-badge" data-tile-badge hidden></span><span class="tile-arrow">进入 Lager / 申请权限 →</span></a>
+<a class="tile" href="./music.html"><span class="tile-icon" aria-hidden="true">🎵</span><span class="tile-title">CCG Mainz 音乐角</span><span class="tile-sub">近期音乐分享、常见赞美诗学习与敬拜排练资料。</span><span class="tile-badge" data-tile-badge hidden></span><span class="tile-arrow">进入音乐角 →</span></a>
 <a class="tile" href="./posts.html"><span class="tile-icon" aria-hidden="true">❤️</span><span class="tile-title">CCGMainz爱心站</span>
-<span class="tile-sub">分享闲置物品，查看他人的分享，提交需求，发布者会收到站内通知。</span><span class="tile-arrow">进入爱心站 →</span></a>
-</div><section class="auth-card"><h2>我的消息</h2><p class="note">图书借阅进度、爱心站需求通知及私信，仅本人可见。点击任意消息可展开详情。</p><p id="inboxStatus" role="status">正在加载消息…</p><div id="memberInbox" class="ccg-message-list" style="overflow-y:auto;overscroll-behavior:contain;min-height:100px;max-height:180px"></div></section><p class="note">已登录会员可访问图书馆与爱心站。借书申请由管理员处理；爱心站发布者姓名公开。</p></div></main>
+<span class="tile-sub">分享闲置物品，查看他人的分享，提交需求，发布者会收到站内通知。</span><span class="tile-badge" data-tile-badge hidden></span><span class="tile-arrow">进入爱心站 →</span></a>
+</div><section class="auth-card" id="memberInboxSection" hidden><h2>我的消息</h2><p class="note">图书借阅进度、爱心站需求通知及私信，仅本人可见。点击任意消息可展开详情。</p><p id="inboxStatus" role="status">正在加载消息…</p><div id="memberInbox" class="ccg-message-list" style="overflow-y:auto;overscroll-behavior:contain;min-height:100px;max-height:180px"></div></section><p class="note">已登录会员可访问图书馆与爱心站。借书申请由管理员处理；爱心站发布者的称呼公开。</p></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="./firebase-config.js?v=20261126b"></script><script src="./app-check.js?v=20261126b"></script><script src="./platform-auth.js?v=20261126b"></script><script src="./member-inbox.js?v=20261126b"></script><script src="./zh-toggle.js?v=20261126b"></script><script src="./announcements.js?v=20261126b" data-target="platform"></script><script src="./family-qr.js?v=20261126b"></script><script>
-(function(){function openRegistration(){if(location.hash!=='#register')return;const btn=document.getElementById('register');if(btn&&!document.getElementById('memberAuth').hidden){btn.click();document.getElementById('memberAuth').scrollIntoView({block:'start'});}}window.addEventListener('hashchange',openRegistration);window.addEventListener('load',()=>setTimeout(openRegistration,250));})();
+<script src="./firebase-config.js?v=20261205"></script><script src="./app-check.js?v=20261205"></script><script src="./guest-access.js?v=20261205"></script><script src="./platform-auth.js?v=20261205"></script><script src="./member-inbox.js?v=20261205"></script><script src="./zh-toggle.js?v=20261205"></script><script src="./announcements.js?v=20261205" data-target="platform"></script><script src="./family-qr.js?v=20261205"></script><script>
+(function(){function openRegistration(){if(location.hash!=='#register')return;if(window.CCGPlatformAuth&&!window.CCGMember.user){window.CCGPlatformAuth.open('register');}}window.addEventListener('hashchange',openRegistration);window.addEventListener('load',()=>setTimeout(openRegistration,250));})();
 </script></body></html>

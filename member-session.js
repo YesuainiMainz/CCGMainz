@@ -9,7 +9,8 @@ let memberUnsubscribe=null;
 window.CCGMember={auth,db,user:null,profile:null,ready:new Promise(resolve=>{
  auth.onAuthStateChanged(u=>{
   if(memberUnsubscribe){memberUnsubscribe();memberUnsubscribe=null}
-  if(!u){location.replace('./platform.html?login=1');return}
+  // v12.5：未登录时跳到平台登录，并带上当前页面，登录后自动返回。
+  if(!u){const next=(location.pathname.split('/').pop()||'')+location.search;location.replace('./platform.html?login=1&next='+encodeURIComponent(next));return}
   memberUnsubscribe=db.collection('platformMembers').doc(u.uid).onSnapshot(snap=>{
    if(!snap.exists){location.replace('./platform.html?profile=1');return}
    const profile=snap.data();
