@@ -1,7 +1,7 @@
 // v12.5 访客访问控制
 // ★ 访客白名单：未登录访客可以打开的页面文件名（全部小写）。
 //   以后新增允许访客查看的页面，只需在下面的列表里加上文件名，例如：['music.html','about.html']
-window.CCG_GUEST_PAGES=['music.html'];
+window.CCG_GUEST_PAGES=['music.html','library.html'];
 (()=>{'use strict';
 const pages=window.CCG_GUEST_PAGES.map(x=>String(x).toLowerCase());
 // 取链接对应的页面文件名，例如 ./church.html?x=1 → church.html

@@ -45,7 +45,7 @@ th{position:sticky;top:0;background:white;z-index:2}img{width:74px;height:74px;o
 .mcg-language-status{display:block;color:#ffe7bf;font-size:13px;margin-top:5px}
 @media(max-width:560px){.mcg-language-row{align-items:stretch}.mcg-language-row h1{flex:1 1 100%}#mcgLanguageSwitch{width:100%}}
 </style></head>
-<body><header><div class="mcg-language-row"><h1>CCGMainz图书馆</h1><button id="mcgLanguageSwitch" type="button" data-no-translate>切換為繁體中文</button></div><span id="mcgLanguageStatus" class="mcg-language-status" role="status" data-no-translate></span><div>会员图书目录 · 登录后可借阅</div></header>
+<body><header><div class="mcg-language-row"><h1>CCGMainz图书馆</h1><button id="mcgLanguageSwitch" type="button" data-no-translate>切換為繁體中文</button></div><span id="mcgLanguageStatus" class="mcg-language-status" role="status" data-no-translate></span><div>图书目录 · 访客可浏览，登录后可借阅</div></header>
 <main><p><a href="./platform.html">← 返回 CCGMainz幸福家人数字平台</a></p><section class="card"><label for="search">搜索图书</label><input id="search" placeholder="输入图书名称或备注" autocomplete="off">
 <p id="status" class="muted" aria-live="polite">正在加载图书…</p></section>
 <section class="card"><div id="bookScroll"><table><thead><tr><th>图片</th><th>名称</th><th>备注</th><th>库存 / 借书</th></tr></thead><tbody id="books"></tbody></table></div></section>
@@ -70,7 +70,7 @@ function ccgEnableFirestoreCache(store){
   if(e.code!=='failed-precondition'&&e.code!=='unimplemented')console.warn('Firestore 缓存不可用',e);
  });
 }
-let memberReady=false;
+let memberReady=false,memberSignedIn=false;
 let books=[],publicDb=null,borrowBook=null,borrowSubmitting=false,loanStates={};
 function openBorrow(book){
  if(!memberReady||borrowSubmitting)return;
@@ -126,7 +126,7 @@ function render(){
   makeCell(tr,book.notes||'—','note');const stock=makeCell(tr,String(book.qty)+' '+(book.unit||'个'));
   const ask=document.createElement('button');ask.type='button';ask.className='borrow';ask.textContent='📖 我想借';
   const state=loanStates[book.id]||{},remaining=Math.max(0,book.qty-(state.borrowedCount||0)),frozen=!!state.frozen;
-  ask.disabled=frozen||remaining<=0;ask.textContent=remaining<=0?'📕 已借出':frozen?'🔒 暂停借阅':'📖 我想借';ask.addEventListener('click',()=>{if(!memberReady){alert('借书需要登录并通过会员审核，请先前往家人平台登录。');return}if(!frozen&&remaining>0)openBorrow(book)});stock.append(document.createTextNode(' '),ask);
+  ask.disabled=frozen||remaining<=0;ask.textContent=remaining<=0?'📕 已借出':frozen?'🔒 暂停借阅':'📖 我想借';ask.addEventListener('click',()=>{if(!memberReady){if(!memberSignedIn){/* v12.5：访客可浏览书目，借书需登录；跳到平台登录，登录后回到图书馆 */location.href=window.CCGGuestAccess?window.CCGGuestAccess.loginUrl('library.html'):'./platform.html?login=1&next=library.html';return}alert('您的会员账号还在等待管理员审核，审核通过后才可借书。');return}if(!frozen&&remaining>0)openBorrow(book)});stock.append(document.createTextNode(' '),ask);
   tbody.append(tr);
  }
  $('status').textContent='共 '+visible.length+' 种图书 · 目录自动更新';
@@ -151,7 +151,7 @@ try{
  },e=>{$('status').textContent='图书加载失败：'+e.message+'。请确认已部署公开读取规则。'});
  // 登录且已批准的会员才可提交借书申请。
  memberApp.auth().onAuthStateChanged(async user=>{
-  memberReady=false;window.CCGMember={user:null,profile:null};
+  memberReady=false;memberSignedIn=!!user;window.CCGMember={user:null,profile:null};
   if(user){
    try{
     const doc=await publicDb.collection('platformMembers').doc(user.uid).get();
