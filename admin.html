@@ -20,6 +20,16 @@ button{touch-action:manipulation}
  .inventory-scroll table{min-width:680px}
  #onlineRequestsScroll table{min-width:580px}
 }
+/* v12.8：审批时可修改申请数量 */
+.online-qty-input{width:92px;font-size:16px;margin:2px 0;box-sizing:border-box}
+.online-qty-note{display:block;color:#72867c;font-size:13px}
+@media(max-width:620px){
+ #onlineRequestsScroll table{min-width:0}
+ #onlineRequestsScroll th,#onlineRequestsScroll td{padding:8px 4px;overflow-wrap:anywhere}
+ #onlineRequestsScroll th:nth-child(3),#onlineRequestsScroll td:nth-child(3){min-width:3em}
+ #onlineRequestsScroll td:last-child button{display:block;width:100%;margin:4px 0;padding:8px 10px;white-space:nowrap}
+ .online-qty-input{width:72px;padding:6px}
+}
 @media(max-width:620px){
  header{padding:14px}header h1{font-size:1.4rem}
  main{padding:8px}
@@ -117,7 +127,7 @@ button{touch-action:manipulation}
 html{scroll-padding-top:90px}body{padding-top:calc(56px + env(safe-area-inset-top, 0px))!important}
 @media(max-width:600px){#ccgFixedConnectionBar{gap:4px 12px;padding-left:8px;padding-right:8px;font-size:13px}body{padding-top:calc(78px + env(safe-area-inset-top, 0px))!important}}
 .line-entries{max-height:285px;overflow-y:auto;border:1px solid #dce6dd;border-radius:10px;padding:8px}.line-entry{padding:10px;border-bottom:1px solid #e3e9e5}.line-entry:last-child{border-bottom:0}.line-entry button{display:block;margin-top:7px}
-</style></head><body><div id="ccgFixedConnectionBar" data-release="10.1" role="status" aria-live="polite" aria-label="管理员云端连接状态"><span id="ccgConnectionIndicator">🔴 未验证服务器连接</span><span id="ccgOfflineQueueStatus">待上传：检查中</span></div><header><h1>CCGMainz线上管理中心 <small style="font-size:11px;color:#d6e8df">v12.7</small></h1></header><main>
+</style></head><body><div id="ccgFixedConnectionBar" data-release="10.1" role="status" aria-live="polite" aria-label="管理员云端连接状态"><span id="ccgConnectionIndicator">🔴 未验证服务器连接</span><span id="ccgOfflineQueueStatus">待上传：检查中</span></div><header><h1>CCGMainz线上管理中心 <small style="font-size:11px;color:#d6e8df">v12.8</small></h1></header><main>
 
 <div id="managementHome"><div class="card" id="firebasePublisher"><h2>管理员登录</h2><div class="grid"><label>管理员账号<input autocapitalize="none" autocomplete="username" id="adminEmail" name="username" placeholder="请输入管理员账号" spellcheck="false" type="email"/></label><label>管理员密码<input autocomplete="current-password" id="adminPassword" name="password" type="password"/></label></div><button id="adminLoginButton" onclick="adminSignIn()" type="button">管理员登录</button><button class="alt" onclick="adminSignOut()" type="button">退出</button><p class="warn" id="adminAuthStatus">尚未登录。</p><p class="muted" id="latestStockTime">库存同步完成时间：等待首次云端核对…</p></div><nav class="management-nav" id="managementNav" aria-label="管理中心功能导航">
  <button class="management-nav-button" type="button" onclick="showManagementView('inventory')">📦 库存 <span aria-hidden="true">→</span></button>
@@ -191,7 +201,7 @@ html{scroll-padding-top:90px}body{padding-top:calc(56px + env(safe-area-inset-to
 <p class="muted">红色：云端有、本机没有。绿色：本机有、云端没有。逐条选择保留或删除，每次操作确认一次。相同 ID 但内容不同的物品另行提示，避免误覆盖。</p>
 <p id="inventoryDiffStatus" class="muted">登录后对比云端与本机库存。</p>
 <div id="inventoryDiffScroll" class="inventory-diff-scroll" aria-label="库存差异记录"><div id="inventoryDiffList"></div></div>
-</div><div class="card"><h2>在线申请审批 / 归还</h2><p class="muted">家庭端提交后自动出现。批准时在 Firestore 事务中检查库存并扣减，防止多人同时申请造成超额出库。归还支持分批登记。</p><button onclick="loadOnlineRequests()">刷新在线申请</button><p class="warn" id="onlineRequestStatus">请先登录管理员账号。</p><div class="scroll ten-row-table" id="onlineRequestsScroll"><table><thead><tr><th>申请人 / 物品</th><th>申请</th><th>状态</th><th>操作</th></tr></thead><tbody id="onlineRequestRows"></tbody></table></div></div><div class="card"><h2>分类与位置管理</h2><div class="grid"><div><b>分类</b><div id="categoriesList"></div><input id="newCategory" placeholder="新分类名称"/><button onclick="addOption('categories','newCategory')">添加分类</button></div><div><b>存放位置</b><div id="locationsList"></div><input id="newLocation" placeholder="新位置名称"/><button onclick="addOption('locations','newLocation')">添加位置</button></div></div></div><input accept="image/*" id="itemPhotoPicker" onchange="savePhotoForItem(this.files[0]);this.value=''" style="display:none" type="file"/><div class="card" id="inboundEntryCard"><button type="button" id="openInboundButton" onclick="openInboundEntry()">📦 物品入库</button><p class="muted">新物品使用独立入库表单；即使曾编辑其他库存，也不会修改已有库存。</p>
+</div><div class="card"><h2>在线申请审批 / 归还</h2><p class="muted">家庭端提交后自动出现。如果申请人填错数量，可先在“申请”一栏直接修改，再点“批准”，系统按修改后的数量扣减库存，并保留原申请数量。批准时在 Firestore 事务中检查库存并扣减，防止多人同时申请造成超额出库。归还支持分批登记。</p><button onclick="loadOnlineRequests()">刷新在线申请</button><p class="warn" id="onlineRequestStatus">请先登录管理员账号。</p><div class="scroll ten-row-table" id="onlineRequestsScroll"><table><thead><tr><th>申请人 / 物品</th><th>申请</th><th>状态</th><th>操作</th></tr></thead><tbody id="onlineRequestRows"></tbody></table></div></div><div class="card"><h2>分类与位置管理</h2><div class="grid"><div><b>分类</b><div id="categoriesList"></div><input id="newCategory" placeholder="新分类名称"/><button onclick="addOption('categories','newCategory')">添加分类</button></div><div><b>存放位置</b><div id="locationsList"></div><input id="newLocation" placeholder="新位置名称"/><button onclick="addOption('locations','newLocation')">添加位置</button></div></div></div><input accept="image/*" id="itemPhotoPicker" onchange="savePhotoForItem(this.files[0]);this.value=''" style="display:none" type="file"/><div class="card" id="inboundEntryCard"><button type="button" id="openInboundButton" onclick="openInboundEntry()">📦 物品入库</button><p class="muted">新物品使用独立入库表单；即使曾编辑其他库存，也不会修改已有库存。</p>
 <div id="inboundEntryPanel" hidden><h2>物品入库</h2><form id="inboundForm" autocomplete="off"><div class="grid">
 <label>名称 *<input name="name" required maxlength="120"></label>
 <label>分类<select name="category" id="inboundCategory"></select></label>
@@ -1826,20 +1836,36 @@ async function submitStockAction(){
 }
 
 let onlineRequestDocs=[];
+// v12.8：待审批的申请可直接修改数量；已审批的显示批准数量，数量被改过时附上原申请数量。
+function onlineQtyCell(r,draft){
+ if(r.status==='pending')return `${esc(r.kind)} × <input class="online-qty-input" type="number" inputmode="numeric" min="1" max="10000" step="1" value="${esc(draft??r.qty)}" data-request-id="${esc(r.id)}" aria-label="批准数量"><small class="online-qty-note">原申请 ${esc(r.qty)}</small>`;
+ return `${esc(r.kind)} × ${esc(r.qty)}${Number.isSafeInteger(r.requestedQty)&&r.requestedQty!==r.qty?`<small class="online-qty-note">原申请 ${esc(r.requestedQty)}</small>`:''}`;
+}
+function onlineQtyInput(id){return Array.from(document.querySelectorAll('#onlineRequestRows .online-qty-input')).find(el=>el.dataset.requestId===id)}
 async function loadOnlineRequests(){
  if(!fzhAdminReady)return;
  const status=$('onlineRequestStatus');status.textContent='正在加载在线申请…';
  try{
   const snap=await fzhAdminStore.collection('onlineRequests').get();
   onlineRequestDocs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-  $('onlineRequestRows').innerHTML=onlineRequestDocs.map(r=>`<tr><td>${esc(r.family||'')} / ${esc(r.member||'')}<br>${esc(r.itemName||'')}</td><td>${esc(r.kind)} × ${esc(r.qty)}</td><td>${esc(({pending:'待审批',approved:'已领取',borrowed:'借出中',partial:'部分归还',returned:'已归还',rejected:'已拒绝'})[r.status]||r.status)}</td><td>${r.status==='pending'?`<button onclick="decideOnline(${esc(JSON.stringify(r.id))},'approve')">批准</button><button class="danger" onclick="decideOnline(${esc(JSON.stringify(r.id))},'reject')">拒绝</button>`:''}${['borrowed','partial'].includes(r.status)?`<button onclick="returnOnline(${esc(JSON.stringify(r.id))})">登记归还</button>`:''}</td></tr>`).join('');
+  // 刷新列表时保留其他申请中已修改但尚未批准的数量。
+  const drafts=new Map(Array.from(document.querySelectorAll('#onlineRequestRows .online-qty-input')).filter(el=>el.value!==el.defaultValue||el.dataset.edited).map(el=>[el.dataset.requestId,el.value]));
+  $('onlineRequestRows').innerHTML=onlineRequestDocs.map(r=>`<tr><td>${esc(r.family||'')} / ${esc(r.member||'')}<br>${esc(r.itemName||'')}</td><td>${onlineQtyCell(r,drafts.get(r.id))}</td><td>${esc(({pending:'待审批',approved:'已领取',borrowed:'借出中',partial:'部分归还',returned:'已归还',rejected:'已拒绝'})[r.status]||r.status)}</td><td>${r.status==='pending'?`<button onclick="decideOnline(${esc(JSON.stringify(r.id))},'approve')">批准</button><button class="danger" onclick="decideOnline(${esc(JSON.stringify(r.id))},'reject')">拒绝</button>`:''}${['borrowed','partial'].includes(r.status)?`<button onclick="returnOnline(${esc(JSON.stringify(r.id))})">登记归还</button>`:''}</td></tr>`).join('');
+  for(const el of document.querySelectorAll('#onlineRequestRows .online-qty-input'))if(drafts.has(el.dataset.requestId))el.dataset.edited='1';
   status.textContent='共 '+snap.size+' 条在线申请';
  }catch(e){status.textContent='读取失败：'+e.message}
 }
 async function decideOnline(id,action){
  if(!fzhAdminReady)return;
  const req=onlineRequestDocs.find(r=>r.id===id);if(!req||req.status!=='pending')return;
- if(!confirmThree(action==='approve'?'批准并扣减库存':'拒绝在线申请',req.itemName+' × '+req.qty))return;
+ let qty=req.qty;
+ if(action==='approve'){
+  const input=onlineQtyInput(id);
+  qty=input&&input.value.trim()!==''?Number(input.value):NaN;
+  if(!Number.isSafeInteger(qty)||qty<1||qty>10000){$('onlineRequestStatus').textContent='批准数量必须是 1 至 10000 之间的整数';msg('批准数量必须是 1 至 10000 之间的整数');input?.focus();return}
+ }
+ const changed=qty!==req.qty;
+ if(!confirmThree(action==='approve'?'批准并扣减库存':'拒绝在线申请',req.itemName+' × '+qty+(changed?'（原申请 '+req.qty+'）':'')))return;
  try{
   const requestRef=fzhAdminStore.doc('onlineRequests/'+id),stockRef=fzhAdminStore.doc('private/inventory');
   await fzhAdminStore.runTransaction(async tx=>{
@@ -1848,13 +1874,15 @@ async function decideOnline(id,action){
    const r=rd.data();if(action==='reject'){tx.update(requestRef,{status:'rejected',reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:fzhAdminAuth.currentUser.uid});return}
    if(!sd.exists||!validSnapshot(sd.data().snapshot))throw Error('云端尚未发布有效库存');
    const stock=sd.data().snapshot,item=stock.items.find(i=>i.id===r.itemId);
-   if(!item||!Number.isSafeInteger(r.qty)||r.qty<1||!['借用','领取'].includes(r.kind)||item.qty<r.qty)throw Error('物品不存在、申请数量无效或库存不足');
-   item.qty-=r.qty;stock.version+=1;
+   if(r.qty!==req.qty)throw Error('申请数量已变化，请刷新后重试');
+   if(!item||!Number.isSafeInteger(qty)||qty<1||!['借用','领取'].includes(r.kind))throw Error('物品不存在或申请数量无效');
+   if(item.qty<qty)throw Error('库存不足，云端目前仅剩 '+item.qty);
+   item.qty-=qty;stock.version+=1;
    tx.update(stockRef,{snapshot:stock,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:fzhAdminAuth.currentUser.uid});
-   tx.update(requestRef,{status:r.kind==='借用'?'borrowed':'approved',reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:fzhAdminAuth.currentUser.uid});
+   tx.update(requestRef,{...(changed?{qty,requestedQty:r.qty}:{}),status:r.kind==='借用'?'borrowed':'approved',reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:fzhAdminAuth.currentUser.uid});
   });
   await loadOnlineRequests();$('onlineRequestStatus').textContent='审批成功；云端库存已同步更新。请从云端载入库存以更新本机管理数据。';
- }catch(e){$('onlineRequestStatus').textContent='审批失败：'+e.message}
+ }catch(e){$('onlineRequestStatus').textContent='审批失败：'+(changed&&e.code==='permission-denied'?'没有权限修改申请数量。请确认已在 Firebase 发布 v12.8 的 firestore.rules。':e.message)}
 }
 async function returnOnline(id){
  if(!fzhAdminReady)return;
