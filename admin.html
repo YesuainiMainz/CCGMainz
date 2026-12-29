@@ -30,9 +30,9 @@ button{touch-action:manipulation}
  #inventoryScroll{overflow-x:hidden}
  #inventoryScroll table,#inventoryScroll tbody,#inventoryScroll tr,#inventoryScroll td{display:block;width:100%;min-width:0}
  #inventoryScroll thead{display:none}
- #inventoryScroll tr{border:1px solid #dce7df;border-radius:12px;padding:10px;margin:8px 2px;background:#fff}
+ #inventoryScroll tr{width:auto;border:1px solid #dce7df;border-radius:12px;padding:10px;margin:8px 2px;background:#fff}
  #inventoryScroll td{border:0;padding:4px 0;overflow-wrap:anywhere}
- #inventoryScroll td:first-child{float:left;width:70px;margin-right:10px}
+ #inventoryScroll td:first-child{float:left;width:70px;min-height:75px;margin-right:10px}
  #inventoryScroll td:nth-child(2){font-weight:600}
  #inventoryScroll td:nth-child(3)::before{content:'库位：'}
  #inventoryScroll td:nth-child(4)::before{content:'备注：'}
@@ -117,7 +117,7 @@ button{touch-action:manipulation}
 html{scroll-padding-top:90px}body{padding-top:calc(56px + env(safe-area-inset-top, 0px))!important}
 @media(max-width:600px){#ccgFixedConnectionBar{gap:4px 12px;padding-left:8px;padding-right:8px;font-size:13px}body{padding-top:calc(78px + env(safe-area-inset-top, 0px))!important}}
 .line-entries{max-height:285px;overflow-y:auto;border:1px solid #dce6dd;border-radius:10px;padding:8px}.line-entry{padding:10px;border-bottom:1px solid #e3e9e5}.line-entry:last-child{border-bottom:0}.line-entry button{display:block;margin-top:7px}
-</style></head><body><div id="ccgFixedConnectionBar" data-release="10.1" role="status" aria-live="polite" aria-label="管理员云端连接状态"><span id="ccgConnectionIndicator">🔴 未验证服务器连接</span><span id="ccgOfflineQueueStatus">待上传：检查中</span></div><header><h1>CCGMainz线上管理中心 <small style="font-size:11px;color:#d6e8df">v12.6</small></h1></header><main>
+</style></head><body><div id="ccgFixedConnectionBar" data-release="10.1" role="status" aria-live="polite" aria-label="管理员云端连接状态"><span id="ccgConnectionIndicator">🔴 未验证服务器连接</span><span id="ccgOfflineQueueStatus">待上传：检查中</span></div><header><h1>CCGMainz线上管理中心 <small style="font-size:11px;color:#d6e8df">v12.7</small></h1></header><main>
 
 <div id="managementHome"><div class="card" id="firebasePublisher"><h2>管理员登录</h2><div class="grid"><label>管理员账号<input autocapitalize="none" autocomplete="username" id="adminEmail" name="username" placeholder="请输入管理员账号" spellcheck="false" type="email"/></label><label>管理员密码<input autocomplete="current-password" id="adminPassword" name="password" type="password"/></label></div><button id="adminLoginButton" onclick="adminSignIn()" type="button">管理员登录</button><button class="alt" onclick="adminSignOut()" type="button">退出</button><p class="warn" id="adminAuthStatus">尚未登录。</p><p class="muted" id="latestStockTime">库存同步完成时间：等待首次云端核对…</p></div><nav class="management-nav" id="managementNav" aria-label="管理中心功能导航">
  <button class="management-nav-button" type="button" onclick="showManagementView('inventory')">📦 库存 <span aria-hidden="true">→</span></button>
@@ -441,9 +441,14 @@ function limitInventoryToTenRows(){
  const table=panel.querySelector('table');
  const rows=Array.from(table.tBodies[0].rows);
  const headerHeight=table.tHead.getBoundingClientRect().height;
- const visibleHeight=rows.slice(0,5).reduce((total,row)=>total+row.getBoundingClientRect().height,0);
+ const visibleHeight=rows.slice(0,5).reduce((total,row)=>{
+  const css=getComputedStyle(row);
+  return total+row.getBoundingClientRect().height+parseFloat(css.marginTop||0)+parseFloat(css.marginBottom||0);
+ },0);
  panel.style.maxHeight=Math.ceil(headerHeight+visibleHeight+2)+'px';
 }
+// v12.7：手机横竖屏切换或窗口改变大小后，重新计算库存列表高度。
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{if(!$('inventoryManagement').hidden)limitInventoryToTenRows()}));
 
 
 document.getElementById('items').addEventListener('click',function(event){
@@ -1086,7 +1091,8 @@ function inventoryItemSame(a,b){
 function inventoryDifferences(){
  if(!inventoryRemoteSnapshot)return [];
  const remote=new Map((inventoryRemoteSnapshot.items||[]).map(i=>[i.id,i]));
- const local=new Map((inventoryDiffLocalSeed?.items||db.items||[]).map(i=>[i.id,i]));
+ // v12.7：始终与当前本机库存比较；旧的 inventoryDiffLocalSeed 会在后续修改后过期，产生虚假差异。
+ const local=new Map((db.items||[]).map(i=>[i.id,i]));
  const differences=[];
  for(const [id,item] of remote){
   if(!local.has(id))differences.push({id,item,kind:'remote'});
@@ -1679,8 +1685,9 @@ function ccgSaveInventoryOperations(){
  $('ghPublishStatus').textContent='已保存本机 '+operations.length+' 项操作，正在等待服务器确认';
  return true;
 }
-function ccgSetLocalSnapshot(snap){
- if(ccgQueue.length || ccgFlushBusy)return;
+// fromFlush：同步流程自身在确认队列已清空后调用，此时 ccgFlushBusy 仍为 true，不能因此跳过界面更新。
+function ccgSetLocalSnapshot(snap,fromFlush=false){
+ if(ccgQueue.length || (ccgFlushBusy&&!fromFlush))return;
  // Reject delayed listener events from an older cloud version.
  if(cloudBaseline && snap.version < cloudBaseline.version)return;
  db.items=snap.items.map(i=>({...i}));db.categories=[...(snap.categories||[])];db.locations=[...(snap.locations||[])];db.version=snap.version;
@@ -1742,11 +1749,15 @@ async function ccgFlushQueue(){
   }
   if(!ccgQueue.length&&ccgServerConnected){
    const remote=await ref.get({source:'server'});
-   const snap=remote.exists?remote.data().snapshot:null;
+   let snap=remote.exists?remote.data().snapshot:null;
+   // v12.7：同步期间监听器可能已收到更新的云端版本，以版本号较新的为准。
+   if(snap&&inventoryRemoteSnapshot&&inventoryRemoteSnapshot.version>snap.version)snap=inventoryRemoteSnapshot;
    if(snap&&validSnapshot(snap) && !ccgQueue.length && ccgLocalMutationSerial===flushStartSerial){
     if(!inventoryRemoteSnapshot || snap.version >= inventoryRemoteSnapshot.version){
      cloudBaseline=snap;cloudRemoteVersion=snap.version;cloudReady=true;inventoryRemoteSnapshot=snap;
-     ccgSetLocalSnapshot(snap);
+     // 内容没有变化时不重建列表，避免每次连接检查都刷新界面。
+     if(db.version!==snap.version||!sameInventory(db,snap))ccgSetLocalSnapshot(snap,true);
+     else renderInventoryDiff();
     }
     ccgMarkSyncVerified();
     $('ghPublishStatus').textContent='✅ 本机操作全部成功同步，已从云端更新库存 V'+snap.version;
