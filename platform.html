@@ -44,11 +44,20 @@ a.tile:hover,a.tile:focus-visible{border-color:#3b805a;box-shadow:0 6px 18px #00
 .tile-badge{align-self:flex-start;font-size:13px;padding:3px 10px;border-radius:999px;background:#f1f4f2;color:#5b6f62}
 .tile-badge.guest-ok{background:#e5f3ea;color:#1f6a45}
 @media(max-width:650px){#topAuthBar .top-brand{flex-basis:100%}#topAuthBar button{flex:1}}
+
+/* v12.9 服务器同步进度条 */
+#ccgSyncProgress{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;line-height:1.4;text-align:left}
+#ccgSyncProgress .ccg-sync-track{flex:1 1 auto;min-width:60px;height:8px;border-radius:999px;overflow:hidden;background:#ffffff40}
+#ccgSyncProgress .ccg-sync-fill{height:100%;width:0;border-radius:999px;background:#8fe0b0;transition:width .25s ease-out}
+#ccgSyncProgress .ccg-sync-text{flex:0 1 auto;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#ccgSyncProgress[data-state="wait"] .ccg-sync-fill,#ccgSyncProgress[data-state="warn"] .ccg-sync-fill{background:#ffcf70}
+@media(prefers-reduced-motion:reduce){#ccgSyncProgress .ccg-sync-fill{transition:none}}
+#topAuthBar #ccgSyncProgress{flex:1 0 100%}
 </style></head><body>
 <nav id="topAuthBar" aria-label="账号"><div><span class="top-brand">CCGMainz幸福家人</span>
 <span id="topUserName" class="top-user" hidden></span>
 <button id="topLogin" type="button">登录</button><button id="topRegister" type="button" class="top-alt">注册</button>
-<button id="topAccount" type="button" class="top-alt" hidden>我的账号</button></div></nav>
+<button id="topAccount" type="button" class="top-alt" hidden>我的账号</button><div id="ccgSyncProgress" data-state="idle" aria-live="off"><div class="ccg-sync-track" role="progressbar" aria-label="服务器同步进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ccg-sync-fill"></div></div><span class="ccg-sync-text">等待与服务器同步</span></div></div></nav>
 <header><div><div class="mcg-language-row"><h1>CCGMainz幸福家人数字平台</h1><button id="mcgLanguageSwitch" type="button" data-no-translate>选择语言</button></div>
 <span id="mcgLanguageStatus" class="mcg-language-status" data-no-translate role="status"></span>
 <p>分享知识 · 传递爱心 · 彼此帮助</p></div></header>
@@ -88,7 +97,7 @@ a.tile:hover,a.tile:focus-visible{border-color:#3b805a;box-shadow:0 6px 18px #00
 </div><section class="auth-card" id="memberInboxSection" hidden><h2>我的消息</h2><p class="note">图书借阅进度、爱心站需求通知及私信，仅本人可见。点击任意消息可展开详情。</p><p id="inboxStatus" role="status">正在加载消息…</p><div id="memberInbox" class="ccg-message-list" style="overflow-y:auto;overscroll-behavior:contain;min-height:100px;max-height:180px"></div></section><p class="note">已登录会员可访问图书馆与爱心站。借书申请由管理员处理；爱心站发布者的称呼公开。</p></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="./sync-progress.js?v=20261229"></script>
 <script src="./firebase-config.js?v=20261206"></script><script src="./app-check.js?v=20261206"></script><script src="./guest-access.js?v=20261206"></script><script src="./platform-auth.js?v=20261206"></script><script src="./member-inbox.js?v=20261206"></script><script src="./zh-toggle.js?v=20261206"></script><script src="./announcements.js?v=20261206" data-target="platform"></script><script src="./family-qr.js?v=20261206"></script><script>
 (function(){function openRegistration(){if(location.hash!=='#register')return;if(window.CCGPlatformAuth&&!window.CCGMember.user){window.CCGPlatformAuth.open('register');}}window.addEventListener('hashchange',openRegistration);window.addEventListener('load',()=>setTimeout(openRegistration,250));})();
 </script></body></html>
